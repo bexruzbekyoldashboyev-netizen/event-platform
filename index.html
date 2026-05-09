@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IDU Events</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0c0c0f;
+      --surface: #14141a;
+      --surface2: #1c1c26;
+      --border: #2a2a38;
+      --accent: #e8c547;
+      --accent2: #f07b3f;
+      --text: #f0eff5;
+      --muted: #7a798a;
+      --red: #e85b4a;
+      --green: #4ae8a0;
+      --blue: #4a9de8;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(12,12,15,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      height: 64px;
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+    }
+    .nav-links { display: flex; gap: 0.25rem; }
+    .nav-btn {
+      background: none; border: none; cursor: pointer;
+      color: var(--muted); font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem; font-weight: 500;
+      padding: 0.5rem 1rem; border-radius: 8px;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      color: var(--text); background: var(--surface2);
+    }
+    .nav-btn.active { color: var(--accent); }
+    .nav-create {
+      background: var(--accent); color: #000;
+      font-weight: 600; padding: 0.5rem 1.25rem;
+      border-radius: 8px; border: none; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; font-size: 0.875rem;
+      transition: all 0.2s;
+    }
+    .nav-create:hover { background: #f0d060; transform: translateY(-1px); }
+
+    /* PAGES */
+    .page { display: none; padding: 2rem; max-width: 1200px; margin: 0 auto; }
+    .page.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* HERO */
+    .hero {
+      text-align: center; padding: 4rem 1rem 3rem;
+      background: radial-gradient(ellipse at 50% 0%, rgba(232,197,71,0.12) 0%, transparent 65%);
+      border-radius: 24px; margin-bottom: 2.5rem;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(232,197,71,0.15); color: var(--accent);
+      border: 1px solid rgba(232,197,71,0.3);
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 2px;
+      text-transform: uppercase; padding: 0.35rem 1rem;
+      border-radius: 100px; margin-bottom: 1.5rem;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      line-height: 1.1; margin-bottom: 1rem;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero p { color: var(--muted); font-size: 1.1rem; max-width: 500px; margin: 0 auto 2rem; }
+    .hero-search {
+      display: flex; gap: 0.75rem; max-width: 520px;
+      margin: 0 auto; flex-wrap: wrap; justify-content: center;
+    }
+    .hero-search input {
+      flex: 1; min-width: 240px;
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); padding: 0.85rem 1.25rem;
+      border-radius: 12px; font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem; outline: none; transition: border 0.2s;
+    }
+    .hero-search input:focus { border-color: var(--accent); }
+    .btn-primary {
+      background: var(--accent); color: #000; font-weight: 700;
+      padding: 0.85rem 1.75rem; border-radius: 12px;
+      border: none; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+    .btn-primary:hover { background: #f0d060; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,197,71,0.25); }
+
+    /* FILTERS */
+    .filters {
+      display: flex; gap: 0.75rem; flex-wrap: wrap;
+      margin-bottom: 2rem; align-items: center;
+    }
+    .filter-label { color: var(--muted); font-size: 0.85rem; font-weight: 500; }
+    .filter-select {
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); padding: 0.6rem 1rem;
+      border-radius: 10px; font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem; cursor: pointer; outline: none;
+      transition: border 0.2s;
+    }
+    .filter-select:focus { border-color: var(--accent); }
+    .filter-chip {
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--muted); padding: 0.5rem 1rem;
+      border-radius: 100px; font-size: 0.8rem; font-weight: 500;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .filter-chip:hover, .filter-chip.active {
+      border-color: var(--accent); color: var(--accent);
+      background: rgba(232,197,71,0.08);
+    }
+
+    /* EVENTS GRID */
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+    .event-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+      transition: all 0.25s; cursor: pointer;
+      position: relative;
+    }
+    .event-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(232,197,71,0.3);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+    }
+    .event-thumb {
+      height: 180px; position: relative; overflow: hidden;
+      background: var(--surface2);
+    }
+    .event-thumb-bg {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3.5rem;
+    }
+    .event-bookmark {
+      position: absolute; top: 12px; right: 12px;
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(12,12,15,0.7); backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 1rem; transition: all 0.2s;
+      z-index: 2;
+    }
+    .event-bookmark:hover { background: rgba(232,197,71,0.2); border-color: var(--accent); }
+    .event-bookmark.saved { background: rgba(232,197,71,0.2); border-color: var(--accent); }
+    .event-body { padding: 1.25rem; }
+    .event-meta {
+      display: flex; gap: 0.5rem; flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+    .badge {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.5px;
+      text-transform: uppercase; padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+    }
+    .badge-cat { background: rgba(74,157,232,0.15); color: var(--blue); border: 1px solid rgba(74,157,232,0.25); }
+    .badge-free { background: rgba(74,232,160,0.15); color: var(--green); border: 1px solid rgba(74,232,160,0.25); }
+    .badge-paid { background: rgba(232,91,74,0.15); color: var(--red); border: 1px solid rgba(232,91,74,0.25); }
+    .badge-online { background: rgba(240,123,63,0.15); color: var(--accent2); border: 1px solid rgba(240,123,63,0.25); }
+    .badge-inperson { background: rgba(232,197,71,0.12); color: var(--accent); border: 1px solid rgba(232,197,71,0.25); }
+    .event-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem; font-weight: 700;
+      margin-bottom: 0.5rem; line-height: 1.3;
+    }
+    .event-info { color: var(--muted); font-size: 0.85rem; margin-bottom: 0.4rem; }
+    .event-footer {
+      display: flex; justify-content: space-between;
+      align-items: center; margin-top: 1rem;
+      padding-top: 1rem; border-top: 1px solid var(--border);
+    }
+    .spots { font-size: 0.8rem; color: var(--muted); }
+    .spots span { color: var(--accent); font-weight: 600; }
+    .spots.full span { color: var(--red); }
+
+    /* DETAIL PAGE */
+    .detail-back {
+      display: flex; align-items: center; gap: 0.5rem;
+      color: var(--muted); cursor: pointer; font-size: 0.9rem;
+      margin-bottom: 2rem; width: fit-content;
+      transition: color 0.2s;
+    }
+    .detail-back:hover { color: var(--accent); }
+    .detail-hero {
+      height: 280px; border-radius: 20px; overflow: hidden;
+      margin-bottom: 2rem;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 6rem; background: var(--surface2);
+      border: 1px solid var(--border);
+    }
+    .detail-grid { display: grid; grid-template-columns: 1fr 340px; gap: 2rem; }
+    @media(max-width: 768px) { .detail-grid { grid-template-columns: 1fr; } }
+    .detail-content h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; margin-bottom: 1rem;
+    }
+    .detail-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .detail-desc {
+      color: var(--muted); line-height: 1.7; font-size: 0.95rem;
+      margin-bottom: 2rem;
+    }
+    .detail-section { margin-bottom: 2rem; }
+    .detail-section h3 {
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 1rem;
+    }
+    .organizer-card {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1rem;
+      display: flex; gap: 1rem; align-items: center;
+    }
+    .organizer-avatar {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: var(--accent); color: #000;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 1.1rem; flex-shrink: 0;
+    }
+
+    /* SIDEBAR CARD */
+    .sidebar-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.5rem;
+      position: sticky; top: 80px;
+    }
+    .sidebar-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; margin-bottom: 0.25rem;
+    }
+    .sidebar-info { margin: 1.25rem 0; }
+    .sidebar-row {
+      display: flex; gap: 0.75rem; align-items: flex-start;
+      margin-bottom: 0.85rem; font-size: 0.9rem;
+    }
+    .sidebar-row-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+    .sidebar-row-label { color: var(--muted); font-size: 0.75rem; }
+    .sidebar-row-val { color: var(--text); font-weight: 500; }
+    .btn-register {
+      width: 100%; padding: 1rem;
+      background: var(--accent); color: #000;
+      font-weight: 700; font-size: 1rem;
+      border: none; border-radius: 12px; cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s; margin-top: 0.5rem;
+    }
+    .btn-register:hover { background: #f0d060; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(232,197,71,0.25); }
+    .btn-register:disabled {
+      background: var(--surface2); color: var(--muted);
+      cursor: not-allowed; transform: none; box-shadow: none;
+    }
+    .btn-register.registered {
+      background: rgba(74,232,160,0.15); color: var(--green);
+      border: 1px solid rgba(74,232,160,0.3);
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+      align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 2rem; width: 100%; max-width: 480px;
+      animation: slideUp 0.25s ease;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .modal h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .modal p { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 0.5rem; letter-spacing: 0.5px; text-transform: uppercase; }
+    .form-input {
+      width: 100%; background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); padding: 0.75rem 1rem; border-radius: 10px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none;
+      transition: border 0.2s;
+    }
+    .form-input:focus { border-color: var(--accent); }
+    textarea.form-input { resize: vertical; min-height: 100px; }
+    .form-select {
+      width: 100%; background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); padding: 0.75rem 1rem; border-radius: 10px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .modal-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
+    .btn-cancel {
+      flex: 1; padding: 0.85rem; border-radius: 10px;
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer; font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem; transition: all 0.2s;
+    }
+    .btn-cancel:hover { border-color: var(--muted); }
+    .btn-submit {
+      flex: 2; padding: 0.85rem; border-radius: 10px;
+      background: var(--accent); color: #000; font-weight: 700;
+      border: none; cursor: pointer; font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem; transition: all 0.2s;
+    }
+    .btn-submit:hover { background: #f0d060; }
+
+    /* SUCCESS */
+    .success-msg {
+      text-align: center; padding: 2rem 1rem;
+    }
+    .success-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .success-msg h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 0.5rem; }
+    .success-msg p { color: var(--muted); font-size: 0.9rem; }
+
+    /* MY EVENTS */
+    .my-events-tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; }
+    .tab-btn {
+      padding: 0.6rem 1.5rem; border-radius: 100px;
+      border: 1px solid var(--border);
+      background: none; color: var(--muted);
+      cursor: pointer; font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem; font-weight: 500; transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--accent); color: #000;
+      border-color: var(--accent); font-weight: 700;
+    }
+    .my-event-row {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.25rem;
+      display: flex; gap: 1rem; align-items: center;
+      margin-bottom: 1rem; transition: all 0.2s; cursor: pointer;
+    }
+    .my-event-row:hover { border-color: rgba(232,197,71,0.3); transform: translateX(4px); }
+    .my-event-emoji { font-size: 2rem; width: 52px; text-align: center; flex-shrink: 0; }
+    .my-event-info { flex: 1; }
+    .my-event-title { font-weight: 600; margin-bottom: 0.25rem; }
+    .my-event-date { color: var(--muted); font-size: 0.85rem; }
+    .btn-cancel-reg {
+      padding: 0.5rem 1rem; border-radius: 8px;
+      background: rgba(232,91,74,0.1); color: var(--red);
+      border: 1px solid rgba(232,91,74,0.25);
+      cursor: pointer; font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem; font-weight: 600; transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .btn-cancel-reg:hover { background: rgba(232,91,74,0.2); }
+
+    /* CALENDAR */
+    .calendar-header {
+      display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 1.5rem;
+    }
+    .calendar-header h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; }
+    .cal-nav {
+      display: flex; gap: 0.5rem;
+    }
+    .cal-nav-btn {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer; font-size: 1rem;
+      transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+    }
+    .cal-nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .calendar-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      gap: 1px; background: var(--border); border-radius: 16px; overflow: hidden;
+    }
+    .cal-day-header {
+      background: var(--surface2); padding: 0.75rem 0.5rem;
+      text-align: center; font-size: 0.75rem; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+    }
+    .cal-day {
+      background: var(--surface); padding: 0.75rem 0.5rem;
+      min-height: 90px; position: relative; transition: background 0.2s;
+    }
+    .cal-day:hover { background: var(--surface2); }
+    .cal-day.other-month .cal-day-num { color: var(--border); }
+    .cal-day.today .cal-day-num {
+      background: var(--accent); color: #000;
+      width: 26px; height: 26px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700;
+    }
+    .cal-day-num { font-size: 0.85rem; margin-bottom: 0.25rem; font-weight: 500; }
+    .cal-event-dot {
+      font-size: 0.65rem; background: rgba(232,197,71,0.15);
+      color: var(--accent); border-radius: 4px;
+      padding: 0.1rem 0.3rem; margin-bottom: 0.15rem;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      cursor: pointer;
+    }
+    .cal-event-dot:hover { background: rgba(232,197,71,0.3); }
+
+    /* CREATE EVENT */
+    .create-form {
+      max-width: 680px; margin: 0 auto;
+    }
+    .create-form h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; margin-bottom: 0.5rem;
+    }
+    .create-form > p { color: var(--muted); margin-bottom: 2rem; }
+    .form-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.75rem; margin-bottom: 1.5rem;
+    }
+    .form-card h3 {
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 1.25rem;
+    }
+
+    /* SAVED PAGE */
+    .empty-state {
+      text-align: center; padding: 4rem 2rem;
+    }
+    .empty-state-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-state h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .empty-state p { color: var(--muted); }
+
+    /* PAGE TITLE */
+    .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 0.5rem; }
+    .page-subtitle { color: var(--muted); margin-bottom: 2rem; }
+
+    /* TOAST */
+    #toast {
+      position: fixed; bottom: 2rem; left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); padding: 0.85rem 1.5rem;
+      border-radius: 12px; font-size: 0.9rem;
+      transition: transform 0.3s ease; z-index: 300;
+      white-space: nowrap;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* RESPONSIVE */
+    @media (max-width: 640px) {
+      nav { padding: 0 1rem; }
+      .nav-links { display: none; }
+      .page { padding: 1rem; }
+      .events-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    .no-results { text-align: center; padding: 3rem; color: var(--muted); }
+    .count-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--accent); color: #000;
+      font-size: 0.7rem; font-weight: 700; margin-left: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">IDU Events</div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="showPage('catalog')">Discover</button>
+    <button class="nav-btn" onclick="showPage('calendar')">Calendar</button>
+    <button class="nav-btn" onclick="showPage('my-events')">My Events <span id="my-events-count" class="count-badge" style="display:none"></span></button>
+    <button class="nav-btn" onclick="showPage('saved')">Saved <span id="saved-count" class="count-badge" style="display:none"></span></button>
+  </div>
+  <button class="nav-create" onclick="showPage('create')">+ Create Event</button>
+</nav>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- CATALOG PAGE -->
+<div id="page-catalog" class="page active">
+  <div class="hero">
+    <div class="hero-tag">International Digital University</div>
+    <h1>Discover <span>Events</span><br>That Inspire</h1>
+    <p>Find conferences, workshops, social meetups and more happening around you.</p>
+    <div class="hero-search">
+      <input type="text" id="search-input" placeholder="Search events or organizers..." oninput="renderCatalog()"/>
+      <button class="btn-primary" onclick="renderCatalog()">Search</button>
+    </div>
+  </div>
+
+  <div class="filters">
+    <span class="filter-label">Filter:</span>
+    <select class="filter-select" id="filter-cat" onchange="renderCatalog()">
+      <option value="">All Categories</option>
+      <option>Technology</option>
+      <option>Business</option>
+      <option>Arts & Culture</option>
+      <option>Sports & Fitness</option>
+      <option>Education</option>
+      <option>Social</option>
+      <option>Music</option>
+    </select>
+    <select class="filter-select" id="filter-date" onchange="renderCatalog()">
+      <option value="">Any Date</option>
+      <option value="week">This Week</option>
+      <option value="month">This Month</option>
+    </select>
+    <select class="filter-select" id="filter-price" onchange="renderCatalog()">
+      <option value="">Any Price</option>
+      <option value="free">Free</option>
+      <option value="paid">Paid</option>
+    </select>
+    <span class="filter-chip" id="chip-online" onclick="toggleChip('online')">🌐 Online</span>
+    <span class="filter-chip" id="chip-inperson" onclick="toggleChip('inperson')">📍 In-Person</span>
+  </div>
+
+  <div id="catalog-grid" class="events-grid"></div>
+</div>
+
+<!-- DETAIL PAGE -->
+<div id="page-detail" class="page">
+  <div id="detail-content"></div>
+</div>
+
+<!-- CALENDAR PAGE -->
+<div id="page-calendar" class="page">
+  <div class="calendar-header">
+    <h2 id="cal-month-label">Month Year</h2>
+    <div class="cal-nav">
+      <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
+      <button class="cal-nav-btn" onclick="changeMonth(1)">›</button>
+    </div>
+  </div>
+  <div id="calendar-grid" class="calendar-grid"></div>
+</div>
+
+<!-- MY EVENTS PAGE -->
+<div id="page-my-events" class="page">
+  <h1 class="page-title">My Events</h1>
+  <p class="page-subtitle">Events you've registered for.</p>
+  <div class="my-events-tabs">
+    <button class="tab-btn active" id="tab-upcoming" onclick="switchMyTab('upcoming')">Upcoming</button>
+    <button class="tab-btn" id="tab-past" onclick="switchMyTab('past')">Past</button>
+  </div>
+  <div id="my-events-list"></div>
+</div>
+
+<!-- SAVED PAGE -->
+<div id="page-saved" class="page">
+  <h1 class="page-title">Saved Events</h1>
+  <p class="page-subtitle">Events you've bookmarked.</p>
+  <div id="saved-list" class="events-grid"></div>
+</div>
+
+<!-- CREATE EVENT PAGE -->
+<div id="page-create" class="page">
+  <div class="create-form">
+    <h1>Create an Event</h1>
+    <p>Fill in the details below to publish your event.</p>
+
+    <div class="form-card">
+      <h3>Basic Info</h3>
+      <div class="form-group">
+        <label class="form-label">Event Title *</label>
+        <input type="text" id="c-title" class="form-input" placeholder="e.g. React Workshop 2025" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description *</label>
+        <textarea id="c-desc" class="form-input" placeholder="What is your event about?"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Category *</label>
+          <select id="c-cat" class="form-select">
+            <option>Technology</option>
+            <option>Business</option>
+            <option>Arts & Culture</option>
+            <option>Sports & Fitness</option>
+            <option>Education</option>
+            <option>Social</option>
+            <option>Music</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Emoji / Icon</label>
+          <input type="text" id="c-emoji" class="form-input" placeholder="🎉" maxlength="2" />
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h3>Date & Location</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Date *</label>
+          <input type="date" id="c-date" class="form-input" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Time *</label>
+          <input type="time" id="c-time" class="form-input" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select id="c-type" class="form-select">
+            <option value="In-Person">In-Person</option>
+            <option value="Online">Online</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <input type="text" id="c-location" class="form-input" placeholder="City or Online Link" />
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h3>Capacity & Pricing</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Capacity *</label>
+          <input type="number" id="c-capacity" class="form-input" placeholder="50" min="1" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Price (0 = Free)</label>
+          <input type="number" id="c-price" class="form-input" placeholder="0" min="0" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Organizer Name *</label>
+        <input type="text" id="c-organizer" class="form-input" placeholder="Your name or organization" />
+      </div>
+    </div>
+
+    <button class="btn-primary" style="width:100%;padding:1rem;font-size:1rem;" onclick="createEvent()">
+      Publish Event
+    </button>
+  </div>
+</div>
+
+<!-- REGISTER MODAL -->
+<div class="modal-overlay" id="register-modal">
+  <div class="modal" id="register-modal-inner">
+    <div id="register-form-content">
+      <h2>Register for Event</h2>
+      <p id="register-modal-event-name"></p>
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input type="text" id="reg-name" class="form-input" placeholder="Your full name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email *</label>
+        <input type="email" id="reg-email" class="form-input" placeholder="your@email.com" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone</label>
+        <input type="tel" id="reg-phone" class="form-input" placeholder="+1 (555) 000-0000" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Experience Level</label>
+        <select id="reg-level" class="form-select">
+          <option>Beginner</option>
+          <option>Intermediate</option>
+          <option>Advanced</option>
+          <option>Professional</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+        <button class="btn-submit" onclick="submitRegistration()">Confirm Registration</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== DATA ==========
+const COLORS = ['#1a1a2e','#16213e','#0f3460','#1b1b2f','#2c2c54','#1a1a3e'];
+const today = new Date();
+
+let events = JSON.parse(localStorage.getItem('idu_events') || 'null') || [
+  { id:1, title:"React & Modern Web Dev Summit", category:"Technology", emoji:"⚛️", date:"2025-06-15", time:"10:00", location:"Tashkent Tech Hub", type:"In-Person", capacity:120, spots:43, price:0, organizer:"IDU Faculty", desc:"Join us for a full-day summit covering React 18, Next.js, TypeScript and modern frontend architecture. Industry speakers, workshops, and networking." },
+  { id:2, title:"AI & Machine Learning Workshop", category:"Technology", emoji:"🤖", date:"2025-06-22", time:"14:00", location:"Online", type:"Online", capacity:200, spots:87, price:15, organizer:"Dr. Karimov", desc:"Hands-on workshop covering Python ML fundamentals, neural networks, and deploying models. Bring your laptop." },
+  { id:3, title:"Startup Pitch Night", category:"Business", emoji:"🚀", date:"2025-07-05", time:"18:00", location:"Innovation Center", type:"In-Person", capacity:80, spots:12, price:0, organizer:"IDU Ventures", desc:"Watch 10 student startups pitch to investors. Network with entrepreneurs and mentors afterwards. Free food and drinks provided." },
+  { id:4, title:"Digital Photography Masterclass", category:"Arts & Culture", emoji:"📸", date:"2025-07-12", time:"11:00", location:"Arts Building Room 3", type:"In-Person", capacity:30, spots:8, price:25, organizer:"Sarah M.", desc:"Learn composition, lighting, and post-processing. Bring your camera or phone. Beginners welcome." },
+  { id:5, title:"Morning Yoga & Wellness", category:"Sports & Fitness", emoji:"🧘", date:"2025-06-28", time:"07:00", location:"University Gardens", type:"In-Person", capacity:40, spots:22, price:0, organizer:"Wellness Club", desc:"Start your weekend right with a guided yoga session in the beautiful university gardens. All levels welcome. Bring your mat." },
+  { id:6, title:"English Public Speaking Club", category:"Education", emoji:"🎤", date:"2025-07-01", time:"16:00", location:"Online", type:"Online", capacity:50, spots:31, price:0, organizer:"Language Dept.", desc:"Weekly public speaking practice session. Improve your presentation skills, get feedback, and build confidence." },
+  { id:7, title:"International Food Festival", category:"Social", emoji:"🍜", date:"2025-07-20", time:"12:00", location:"Main Campus Courtyard", type:"In-Person", capacity:500, spots:274, price:5, organizer:"Student Union", desc:"Celebrate the diversity of our campus! Students from 40+ countries share their traditional dishes, music, and culture." },
+  { id:8, title:"Live Jazz Night", category:"Music", emoji:"🎷", date:"2025-08-03", time:"20:00", location:"Campus Auditorium", type:"In-Person", capacity:150, spots:63, price:10, organizer:"Music Dept.", desc:"An evening of smooth jazz featuring the IDU Jazz Ensemble and special guests. Doors open at 7:30 PM." },
+  { id:9, title:"Blockchain & Web3 Intro", category:"Technology", emoji:"⛓️", date:"2025-08-10", time:"15:00", location:"Online", type:"Online", capacity:300, spots:189, price:0, organizer:"Crypto Club", desc:"Introduction to blockchain concepts, smart contracts, and DeFi. No prior experience needed." },
+  { id:10, title:"Career Fair 2025", category:"Business", emoji:"💼", date:"2025-09-05", time:"09:00", location:"Exhibition Hall", type:"In-Person", capacity:1000, spots:412, price:0, organizer:"Career Center", desc:"Meet 50+ companies actively hiring. Bring your CV. Dress professionally. Open to all students and recent graduates." },
+  { id:11, title:"Graphic Design Sprint", category:"Arts & Culture", emoji:"🎨", date:"2025-06-18", time:"13:00", location:"Design Lab", type:"In-Person", capacity:25, spots:5, price:20, organizer:"Design Society", desc:"48-hour design sprint. Work in teams to solve real design challenges. Prizes for the top 3 teams." },
+  { id:12, title:"Python for Data Science", category:"Education", emoji:"🐍", date:"2025-07-15", time:"10:00", location:"Online", type:"Online", capacity:100, spots:67, price:0, organizer:"CS Department", desc:"4-week free course covering Python, Pandas, NumPy, and data visualization. Certificates provided upon completion." },
+];
+
+let registrations = JSON.parse(localStorage.getItem('idu_registrations') || '[]');
+let savedEvents = JSON.parse(localStorage.getItem('idu_saved') || '[]');
+
+function saveAll() {
+  localStorage.setItem('idu_events', JSON.stringify(events));
+  localStorage.setItem('idu_registrations', JSON.stringify(registrations));
+  localStorage.setItem('idu_saved', JSON.stringify(savedEvents));
+}
+
+// ========== STATE ==========
+let currentPage = 'catalog';
+let currentDetailId = null;
+let currentRegisterEventId = null;
+let myEventsTab = 'upcoming';
+let calYear = today.getFullYear();
+let calMonth = today.getMonth();
+let activeChips = { online: false, inperson: false };
+
+// ========== NAV ==========
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const btns = document.querySelectorAll('.nav-btn');
+  const map = { catalog:0, calendar:1, 'my-events':2, saved:3 };
+  if (map[page] !== undefined) btns[map[page]].classList.add('active');
+  currentPage = page;
+  if (page === 'catalog') renderCatalog();
+  if (page === 'calendar') renderCalendar();
+  if (page === 'my-events') renderMyEvents();
+  if (page === 'saved') renderSaved();
+  updateCounts();
+}
+
+function updateCounts() {
+  const mc = registrations.filter(r => new Date(getEvent(r.eventId)?.date) >= today).length;
+  const sc = savedEvents.length;
+  const mcel = document.getElementById('my-events-count');
+  const scel = document.getElementById('saved-count');
+  mcel.style.display = mc > 0 ? 'inline-flex' : 'none';
+  scel.style.display = sc > 0 ? 'inline-flex' : 'none';
+  mcel.textContent = mc;
+  scel.textContent = sc;
+}
+
+// ========== CATALOG ==========
+function toggleChip(type) {
+  activeChips[type] = !activeChips[type];
+  document.getElementById('chip-' + type).classList.toggle('active', activeChips[type]);
+  renderCatalog();
+}
+
+function renderCatalog() {
+  const search = document.getElementById('search-input').value.toLowerCase();
+  const cat = document.getElementById('filter-cat').value;
+  const dateF = document.getElementById('filter-date').value;
+  const priceF = document.getElementById('filter-price').value;
+  const now = new Date();
+
+  let filtered = events.filter(e => {
+    const eDate = new Date(e.date);
+    if (search && !e.title.toLowerCase().includes(search) && !e.organizer.toLowerCase().includes(search)) return false;
+    if (cat && e.category !== cat) return false;
+    if (dateF === 'week') {
+      const weekEnd = new Date(now); weekEnd.setDate(weekEnd.getDate() + 7);
+      if (eDate < now || eDate > weekEnd) return false;
+    }
+    if (dateF === 'month') {
+      if (eDate.getMonth() !== now.getMonth() || eDate.getFullYear() !== now.getFullYear()) return false;
+    }
+    if (priceF === 'free' && e.price > 0) return false;
+    if (priceF === 'paid' && e.price === 0) return false;
+    if (activeChips.online && e.type !== 'Online') return false;
+    if (activeChips.inperson && e.type !== 'In-Person') return false;
+    return true;
+  });
+
+  const grid = document.getElementById('catalog-grid');
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="no-results" style="grid-column:1/-1">No events found. Try adjusting your filters.</div>';
+    return;
+  }
+  grid.innerHTML = filtered.map(e => renderEventCard(e)).join('');
+}
+
+function renderEventCard(e) {
+  const isSaved = savedEvents.includes(e.id);
+  const isRegistered = registrations.some(r => r.eventId === e.id);
+  const full = e.spots === 0;
+  const dateStr = new Date(e.date).toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+  const priceBadge = e.price === 0
+    ? `<span class="badge badge-free">Free</span>`
+    : `<span class="badge badge-paid">$${e.price}</span>`;
+  const typeBadge = e.type === 'Online'
+    ? `<span class="badge badge-online">Online</span>`
+    : `<span class="badge badge-inperson">In-Person</span>`;
+
+  return `
+    <div class="event-card" onclick="showDetail(${e.id})">
+      <div class="event-thumb">
+        <div class="event-thumb-bg">${e.emoji}</div>
+        <div class="event-bookmark ${isSaved ? 'saved' : ''}" onclick="event.stopPropagation(); toggleSave(${e.id})">${isSaved ? '🔖' : '🏷️'}</div>
+      </div>
+      <div class="event-body">
+        <div class="event-meta">
+          <span class="badge badge-cat">${e.category}</span>
+          ${priceBadge}${typeBadge}
+        </div>
+        <div class="event-title">${e.title}</div>
+        <div class="event-info">📅 ${dateStr} · ${e.time}</div>
+        <div class="event-info">📍 ${e.location}</div>
+        <div class="event-footer">
+          <div class="spots ${full ? 'full' : ''}">
+            <span>${full ? 'SOLD OUT' : e.spots + ' spots left'}</span>
+            ${isRegistered ? ' · ✅ Registered' : ''}
+          </div>
+          <div style="color:var(--muted);font-size:0.8rem">${e.organizer}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ========== DETAIL ==========
+function showDetail(id) {
+  currentDetailId = id;
+  const e = getEvent(id);
+  if (!e) return;
+  const isSaved = savedEvents.includes(id);
+  const isReg = registrations.some(r => r.eventId === id);
+  const full = e.spots === 0;
+  const dateStr = new Date(e.date).toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  const priceBadge = e.price === 0 ? `<span class="badge badge-free">Free</span>` : `<span class="badge badge-paid">$${e.price}</span>`;
+  const typeBadge = e.type === 'Online' ? `<span class="badge badge-online">🌐 Online</span>` : `<span class="badge badge-inperson">📍 In-Person</span>`;
+
+  let regBtn = '';
+  if (isReg) regBtn = `<button class="btn-register registered" disabled>✅ You're Registered</button>`;
+  else if (full) regBtn = `<button class="btn-register" disabled>Event Full</button>`;
+  else regBtn = `<button class="btn-register" onclick="openRegisterModal(${id})">Register Now →</button>`;
+
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-back" onclick="showPage('catalog')">← Back to Events</div>
+    <div class="detail-hero">${e.emoji}</div>
+    <div class="detail-grid">
+      <div class="detail-content">
+        <div class="detail-tags">
+          <span class="badge badge-cat">${e.category}</span>
+          ${priceBadge}${typeBadge}
+        </div>
+        <h1>${e.title}</h1>
+        <p class="detail-desc">${e.desc}</p>
+        <div class="detail-section">
+          <h3>Organizer</h3>
+          <div class="organizer-card">
+            <div class="organizer-avatar">${e.organizer[0]}</div>
+            <div>
+              <div style="font-weight:600">${e.organizer}</div>
+              <div style="color:var(--muted);font-size:0.85rem">Event Organizer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="sidebar-card">
+          <div class="sidebar-price">${e.price === 0 ? 'Free' : '$' + e.price}</div>
+          <div style="color:var(--muted);font-size:0.85rem">per person</div>
+          <div class="sidebar-info">
+            <div class="sidebar-row">
+              <div class="sidebar-row-icon">📅</div>
+              <div>
+                <div class="sidebar-row-label">Date</div>
+                <div class="sidebar-row-val">${dateStr}</div>
+              </div>
+            </div>
+            <div class="sidebar-row">
+              <div class="sidebar-row-icon">🕐</div>
+              <div>
+                <div class="sidebar-row-label">Time</div>
+                <div class="sidebar-row-val">${e.time}</div>
+              </div>
+            </div>
+            <div class="sidebar-row">
+              <div class="sidebar-row-icon">📍</div>
+              <div>
+                <div class="sidebar-row-label">Location</div>
+                <div class="sidebar-row-val">${e.location}</div>
+              </div>
+            </div>
+            <div class="sidebar-row">
+              <div class="sidebar-row-icon">👥</div>
+              <div>
+                <div class="sidebar-row-label">Availability</div>
+                <div class="sidebar-row-val">${full ? 'Sold Out' : e.spots + ' of ' + e.capacity + ' spots left'}</div>
+              </div>
+            </div>
+          </div>
+          ${regBtn}
+          <button onclick="toggleSave(${id})" style="width:100%;margin-top:0.75rem;padding:0.75rem;border-radius:10px;background:none;border:1px solid var(--border);color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.9rem;transition:all 0.2s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">${isSaved ? '🔖 Saved' : '🏷️ Save Event'}</button>
+        </div>
+      </div>
+    </div>`;
+
+  showPage('detail');
+  // Override to not re-render
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-detail').classList.add('active');
+}
+
+// ========== REGISTER ==========
+function openRegisterModal(id) {
+  currentRegisterEventId = id;
+  const e = getEvent(id);
+  document.getElementById('register-modal-event-name').textContent = e.title;
+  document.getElementById('reg-name').value = '';
+  document.getElementById('reg-email').value = '';
+  document.getElementById('reg-phone').value = '';
+  document.getElementById('register-form-content').innerHTML = document.getElementById('register-form-content').innerHTML;
+  showRegisterForm();
+  document.getElementById('register-modal').classList.add('open');
+}
+
+function showRegisterForm() {
+  document.getElementById('register-modal-inner').innerHTML = `
+    <div id="register-form-content">
+      <h2>Register for Event</h2>
+      <p id="register-modal-event-name">${getEvent(currentRegisterEventId)?.title}</p>
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input type="text" id="reg-name" class="form-input" placeholder="Your full name"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email *</label>
+        <input type="email" id="reg-email" class="form-input" placeholder="your@email.com"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone</label>
+        <input type="tel" id="reg-phone" class="form-input" placeholder="+1 (555) 000-0000"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Experience Level</label>
+        <select id="reg-level" class="form-select">
+          <option>Beginner</option><option>Intermediate</option>
+          <option>Advanced</option><option>Professional</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+        <button class="btn-submit" onclick="submitRegistration()">Confirm Registration</button>
+      </div>
+    </div>`;
+}
+
+function submitRegistration() {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  if (!name || !email) { showToast('Please fill in required fields'); return; }
+  if (!email.includes('@')) { showToast('Please enter a valid email'); return; }
+
+  const e = getEvent(currentRegisterEventId);
+  if (!e || e.spots === 0) { showToast('Sorry, this event is full'); return; }
+
+  e.spots--;
+  registrations.push({ eventId: currentRegisterEventId, name, email, registeredAt: new Date().toISOString() });
+  saveAll();
+
+  document.getElementById('register-modal-inner').innerHTML = `
+    <div class="success-msg">
+      <div class="success-icon">🎉</div>
+      <h3>You're registered!</h3>
+      <p>See you at <strong>${e.title}</strong>.<br>A confirmation has been sent to ${email}.</p>
+      <button class="btn-primary" style="margin-top:1.5rem" onclick="closeModal()">Done</button>
+    </div>`;
+
+  updateCounts();
+  if (currentDetailId === currentRegisterEventId) showDetail(currentDetailId);
+  if (currentPage === 'catalog') renderCatalog();
+}
+
+function closeModal() {
+  document.getElementById('register-modal').classList.remove('open');
+}
+
+// ========== SAVE ==========
+function toggleSave(id) {
+  if (savedEvents.includes(id)) {
+    savedEvents = savedEvents.filter(s => s !== id);
+    showToast('Removed from saved');
+  } else {
+    savedEvents.push(id);
+    showToast('Event saved!');
+  }
+  saveAll(); updateCounts();
+  if (currentPage === 'catalog') renderCatalog();
+  if (currentPage === 'saved') renderSaved();
+  if (currentDetailId === id) showDetail(id);
+}
+
+// ========== MY EVENTS ==========
+function switchMyTab(tab) {
+  myEventsTab = tab;
+  document.getElementById('tab-upcoming').classList.toggle('active', tab === 'upcoming');
+  document.getElementById('tab-past').classList.toggle('active', tab === 'past');
+  renderMyEvents();
+}
+
+function renderMyEvents() {
+  const now = new Date();
+  const list = document.getElementById('my-events-list');
+  const myRegs = registrations.filter(r => {
+    const e = getEvent(r.eventId);
+    if (!e) return false;
+    const past = new Date(e.date) < now;
+    return myEventsTab === 'past' ? past : !past;
+  });
+
+  if (myRegs.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">${myEventsTab === 'past' ? '📅' : '🎫'}</div><h3>No ${myEventsTab} events</h3><p>${myEventsTab === 'upcoming' ? 'Register for events to see them here.' : 'Events you\'ve attended will appear here.'}</p></div>`;
+    return;
+  }
+
+  list.innerHTML = myRegs.map(r => {
+    const e = getEvent(r.eventId);
+    const dateStr = new Date(e.date).toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+    return `
+      <div class="my-event-row" onclick="showDetail(${e.id})">
+        <div class="my-event-emoji">${e.emoji}</div>
+        <div class="my-event-info">
+          <div class="my-event-title">${e.title}</div>
+          <div class="my-event-date">📅 ${dateStr} · ${e.time} · 📍 ${e.location}</div>
+        </div>
+        ${myEventsTab === 'upcoming' ? `<button class="btn-cancel-reg" onclick="event.stopPropagation();cancelReg(${e.id})">Cancel</button>` : ''}
+      </div>`;
+  }).join('');
+}
+
+function cancelReg(id) {
+  const e = getEvent(id);
+  if (!confirm(`Cancel registration for "${e.title}"?`)) return;
+  e.spots++;
+  registrations = registrations.filter(r => r.eventId !== id);
+  saveAll(); updateCounts(); renderMyEvents();
+  showToast('Registration cancelled');
+}
+
+// ========== SAVED ==========
+function renderSaved() {
+  const list = document.getElementById('saved-list');
+  if (savedEvents.length === 0) {
+    list.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">🔖</div><h3>No saved events</h3><p>Bookmark events you're interested in.</p></div>`;
+    return;
+  }
+  const saved = events.filter(e => savedEvents.includes(e.id));
+  list.innerHTML = saved.map(e => renderEventCard(e)).join('');
+}
+
+// ========== CALENDAR ==========
+function renderCalendar() {
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cal-month-label').textContent = `${months[calMonth]} ${calYear}`;
+
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const daysInPrev = new Date(calYear, calMonth, 0).getDate();
+
+  const dayHeaders = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let html = dayHeaders.map(d => `<div class="cal-day-header">${d}</div>`).join('');
+
+  const total = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+
+  for (let i = 0; i < total; i++) {
+    let dayNum, month = calMonth, year = calYear, otherMonth = false;
+    if (i < firstDay) { dayNum = daysInPrev - firstDay + i + 1; month = calMonth - 1; otherMonth = true; }
+    else if (i >= firstDay + daysInMonth) { dayNum = i - firstDay - daysInMonth + 1; month = calMonth + 1; otherMonth = true; }
+    else { dayNum = i - firstDay + 1; }
+
+    if (month < 0) { month = 11; year--; }
+    if (month > 11) { month = 0; year++; }
+
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(dayNum).padStart(2,'0')}`;
+    const isToday = dayNum === today.getDate() && month === today.getMonth() && year === today.getFullYear() && !otherMonth;
+    const dayEvents = events.filter(e => e.date === dateStr);
+
+    html += `<div class="cal-day ${otherMonth ? 'other-month' : ''} ${isToday ? 'today' : ''}">
+      <div class="cal-day-num">${dayNum}</div>
+      ${dayEvents.map(e => `<div class="cal-event-dot" onclick="showDetail(${e.id})">${e.emoji} ${e.title.slice(0,14)}…</div>`).join('')}
+    </div>`;
+  }
+
+  document.getElementById('calendar-grid').innerHTML = html;
+}
+
+function changeMonth(dir) {
+  calMonth += dir;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCalendar();
+}
+
+// ========== CREATE EVENT ==========
+function createEvent() {
+  const title = document.getElementById('c-title').value.trim();
+  const desc = document.getElementById('c-desc').value.trim();
+  const cat = document.getElementById('c-cat').value;
+  const emoji = document.getElementById('c-emoji').value.trim() || '📅';
+  const date = document.getElementById('c-date').value;
+  const time = document.getElementById('c-time').value;
+  const type = document.getElementById('c-type').value;
+  const location = document.getElementById('c-location').value.trim() || 'TBD';
+  const capacity = parseInt(document.getElementById('c-capacity').value) || 0;
+  const price = parseFloat(document.getElementById('c-price').value) || 0;
+  const organizer = document.getElementById('c-organizer').value.trim();
+
+  if (!title || !desc || !date || !time || !capacity || !organizer) {
+    showToast('Please fill in all required fields'); return;
+  }
+
+  const newEvent = {
+    id: Date.now(),
+    title, desc, category: cat, emoji, date, time,
+    location, type, capacity, spots: capacity, price, organizer
+  };
+  events.unshift(newEvent);
+  saveAll();
+
+  // Clear form
+  ['c-title','c-desc','c-emoji','c-date','c-time','c-location','c-capacity','c-price','c-organizer'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+
+  showToast('🎉 Event published!');
+  setTimeout(() => showPage('catalog'), 500);
+}
+
+// ========== HELPERS ==========
+function getEvent(id) { return events.find(e => e.id === id); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Close modal on overlay click
+document.getElementById('register-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// Init
+renderCatalog();
+updateCounts();
+</script>
+</body>
+</html>
